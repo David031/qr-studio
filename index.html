@@ -14,7 +14,7 @@
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#ecebff 0,transparent 38%),#f6f7fb}
     .shell{width:min(980px,calc(100% - 36px));margin:auto;padding:30px 0 48px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:64px}
     .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:var(--accent);color:white;box-shadow:0 7px 18px #625bf640}
-    .top-note{font-size:13px;color:var(--muted)}.intro{text-align:center;max-width:660px;margin:0 auto 34px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+    .intro{text-align:center;max-width:660px;margin:0 auto 34px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
     h1{font-size:clamp(36px,6vw,56px);line-height:1.04;letter-spacing:-.06em;margin:12px 0}.intro p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
     .workspace{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:20px;align-items:stretch}.panel{background:white;border:1px solid #e9ecf2;border-radius:22px;padding:26px;box-shadow:0 16px 50px #202b4410}
     .panel h2{font-size:17px;margin:0 0 7px;letter-spacing:-.02em}.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 20px}
@@ -25,14 +25,13 @@
     button{cursor:pointer}.primary,.secondary{width:100%;border:0;border-radius:12px;padding:13px 16px;font:700 14px "DM Sans",sans-serif;transition:transform .15s,background .15s}.primary{color:white;background:var(--accent);box-shadow:0 7px 16px #625bf630}.primary:hover{background:#5049e6;transform:translateY(-1px)}.secondary{color:#192334;background:#f0f2f7}.secondary:hover{background:#e8eaf1}
     .result{display:flex;flex-direction:column;align-items:center;text-align:center}.qr-stage{width:100%;min-height:284px;display:grid;place-items:center;border:1px dashed #dce1eb;border-radius:16px;background:linear-gradient(145deg,#fbfcff,#f5f6fb);margin:16px 0;padding:20px}
     #qrcode{display:grid;place-items:center;max-width:100%;min-width:1px;min-height:1px}#qrcode canvas,#qrcode img{display:block;max-width:100%;height:auto!important}.placeholder{max-width:210px;color:#919aaa;font-size:13px;line-height:1.6}.placeholder-icon{font-size:38px;margin-bottom:8px}.result-copy{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;max-width:100%;min-height:18px;margin:0 0 14px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.actions button{font-size:13px}.status{min-height:18px;margin-top:12px;font-size:12px;color:#168454}.status.error{color:#c33f4c}footer{text-align:center;color:#929bab;font-size:12px;margin-top:30px}footer a{color:inherit;text-decoration:none}footer a:hover{color:var(--accent)}
-    @media(max-width:720px){header{margin-bottom:48px}.workspace{grid-template-columns:1fr}.panel{padding:21px}.intro{margin-bottom:26px}.top-note{display:none}}
+    @media(max-width:720px){header{margin-bottom:48px}.workspace{grid-template-columns:1fr}.panel{padding:21px}.intro{margin-bottom:26px}}
   </style>
 </head>
 <body>
   <main class="shell">
     <header>
       <div class="brand"><span class="mark" aria-hidden="true">▦</span> QR Studio</div>
-      <div class="top-note">Free · Simple · No sign-up</div>
     </header>
     <section class="intro">
       <div class="eyebrow">QR code generator</div>
