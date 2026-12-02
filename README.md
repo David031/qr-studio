@@ -1,6 +1,6 @@
 # QR Studio — QR Code Generator
 
-A lightweight, responsive, browser-based QR code generator. It creates QR codes from website links or plain text, with selectable output size and error-correction level, and supports PNG download.
+A lightweight, responsive, browser-based QR code generator. It creates QR codes from website links or plain text, with selectable output size and error-correction level, an optional logo in the centre, and PNG download.
 
 Live site: https://david031.github.io/qr-studio/
 

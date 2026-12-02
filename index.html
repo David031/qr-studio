@@ -21,7 +21,7 @@
     .tabs{display:flex;gap:6px;padding:5px;border-radius:12px;background:#f2f3f8;margin-bottom:18px}.tab{flex:1;border:0;border-radius:9px;padding:10px 12px;background:transparent;color:#687386;font:600 13px "DM Sans",sans-serif;cursor:pointer}.tab.active{background:white;color:#192334;box-shadow:0 2px 7px #18223012}
     label{display:block;font-size:13px;font-weight:700;margin:0 0 8px}textarea{display:block;width:100%;min-height:160px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px;font:14px/1.6 "DM Sans",sans-serif;color:#192334;outline:none;transition:border .2s,box-shadow .2s}
     textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #625bf61c;outline:none}textarea::placeholder{color:#a1a9b6}.meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--muted);font-size:12px}
-    .settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.settings label{margin:0}.settings select{border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 11px;background:white;color:#192334;font:500 13px "DM Sans",sans-serif}
+    .settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.settings label{margin:0}.settings select{border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 11px;background:white;color:#192334;font:500 13px "DM Sans",sans-serif}.settings input{font:500 13px "DM Sans",sans-serif;color:#192334;max-width:100%}.clear{border:0;background:none;color:var(--accent);font:600 13px "DM Sans",sans-serif;padding:0}.clear:disabled{color:#a1a9b6;cursor:default}
     button{cursor:pointer}.primary,.secondary{width:100%;border:0;border-radius:12px;padding:13px 16px;font:700 14px "DM Sans",sans-serif;transition:transform .15s,background .15s}.primary{color:white;background:var(--accent);box-shadow:0 7px 16px #625bf630}.primary:hover{background:#5049e6;transform:translateY(-1px)}.secondary{color:#192334;background:#f0f2f7}.secondary:hover{background:#e8eaf1}
     .result{display:flex;flex-direction:column;align-items:center;text-align:center}.qr-stage{width:100%;min-height:284px;display:grid;place-items:center;border:1px dashed #dce1eb;border-radius:16px;background:linear-gradient(145deg,#fbfcff,#f5f6fb);margin:16px 0;padding:20px}
     #qrcode{display:grid;place-items:center;max-width:100%;min-width:1px;min-height:1px}#qrcode canvas,#qrcode img{display:block;max-width:100%;height:auto!important}.placeholder{max-width:210px;color:#919aaa;font-size:13px;line-height:1.6}.placeholder-icon{font-size:38px;margin-bottom:8px}.result-copy{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;max-width:100%;min-height:18px;margin:0 0 14px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.actions button{font-size:13px}.status{min-height:18px;margin-top:12px;font-size:12px;color:#168454}.status.error{color:#c33f4c}footer{text-align:center;color:#929bab;font-size:12px;margin-top:30px}footer a{color:inherit;text-decoration:none}footer a:hover{color:var(--accent)}
@@ -54,6 +54,7 @@
           <select id="size"><option value="192">Small · 192 px</option><option value="256" selected>Medium · 256 px</option><option value="320">Large · 320 px</option><option value="400">Extra large · 400 px</option></select>
           <label for="level">Error correction</label>
           <select id="level"><option value="L">Low</option><option value="M">Medium</option><option value="Q">Quartile</option><option value="H" selected>High</option></select>
+          <label for="logo">Center logo</label><input type="file" id="logo" accept="image/*"><button class="clear" id="removeLogo" type="button" disabled>Remove</button>
         </div>
         <button class="primary" id="generate" type="button">Generate QR code <span aria-hidden="true">→</span></button>
         <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -79,8 +80,11 @@
     const copyButton = document.getElementById('copy');
     const sizeSelect = document.getElementById('size');
     const levelSelect = document.getElementById('level');
+    const logoInput = document.getElementById('logo');
+    const removeLogo = document.getElementById('removeLogo');
     let currentMode = 'url';
     let generatedValue = '';
+    let logoImage = null;
 
     function setMode(mode) {
       currentMode = mode;
@@ -96,8 +100,8 @@
     document.getElementById('textTab').addEventListener('click', () => setMode('text'));
     content.addEventListener('input', () => { document.getElementById('counter').textContent = `${content.value.length} / 2500`; });
 
-    function generate() {
-      const value = content.value.trim();
+    function generate() { run(content.value.trim()); }
+    function run(value) {
       status.classList.remove('error');
       status.textContent = '';
       if (!value) { status.textContent = 'Please enter a link or some text first.'; status.classList.add('error'); content.focus(); return; }
@@ -111,6 +115,7 @@
       qrContainer.innerHTML = '';
       try {
         qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; // encode non-ASCII text (e.g. Chinese) as UTF-8
+        if (logoImage) levelSelect.value = 'H'; // the logo covers modules, so it needs High error correction to scan
         const qr = qrcode(0, levelSelect.value);
         qr.addData(value);
         qr.make();
@@ -125,6 +130,15 @@
         ctx.fillRect(0, 0, size, size);
         ctx.fillStyle = '#182230';
         for (let row = 0; row < modules; row++) for (let col = 0; col < modules; col++) if (qr.isDark(row, col)) ctx.fillRect((col + margin) * cell, (row + margin) * cell, cell, cell);
+        if (logoImage) {
+          const side = Math.round(modules * cell * 0.2); // logo fits within 20% of the code width
+          const scale = Math.min(side / logoImage.naturalWidth, side / logoImage.naturalHeight);
+          const w = logoImage.naturalWidth * scale, h = logoImage.naturalHeight * scale;
+          const x = (size - w) / 2, y = (size - h) / 2, pad = Math.round(cell / 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x - pad, y - pad, w + pad * 2, h + pad * 2); // white backing keeps the logo's edge clean
+          ctx.drawImage(logoImage, x, y, w, h);
+        }
         qrContainer.appendChild(canvas);
         generatedValue = value;
         document.getElementById('resultCopy').textContent = value;
@@ -140,7 +154,27 @@
     content.addEventListener('keydown', event => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') generate(); });
     sizeSelect.addEventListener('change', () => { if (generatedValue) generateFromExisting(); });
     levelSelect.addEventListener('change', () => { if (generatedValue) generateFromExisting(); });
-    function generateFromExisting() { content.value = generatedValue; generate(); }
+    function generateFromExisting() { run(generatedValue); } // regenerate without touching what the user has typed
+
+    function setLogo(image) {
+      logoImage = image;
+      removeLogo.disabled = !image;
+      if (generatedValue) generateFromExisting();
+    }
+    logoInput.addEventListener('change', () => {
+      const file = logoInput.files[0];
+      if (!file) { setLogo(null); return; }
+      const image = new Image();
+      image.onload = () => setLogo(image);
+      image.onerror = () => {
+        logoInput.value = '';
+        setLogo(null);
+        status.textContent = 'That file could not be read as an image.';
+        status.classList.add('error');
+      };
+      image.src = URL.createObjectURL(file);
+    });
+    removeLogo.addEventListener('click', () => { logoInput.value = ''; setLogo(null); });
 
     downloadButton.addEventListener('click', () => {
       if (!generatedValue) return;
