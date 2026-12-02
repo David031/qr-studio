@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Free QR code generator. Turn any text or link into a downloadable QR code.">
+  <title>QR Studio — QR Code Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{font-family:"DM Sans",system-ui,sans-serif;color:#192334;background:#f6f7fb;font-synthesis:none;text-rendering:optimizeLegibility;--accent:#625bf6;--muted:#6e7889;--line:#e6e9f0}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#ecebff 0,transparent 38%),#f6f7fb}
+    .shell{width:min(980px,calc(100% - 36px));margin:auto;padding:30px 0 48px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:64px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:-.04em}.mark{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:var(--accent);color:white;box-shadow:0 7px 18px #625bf640}
+    .top-note{font-size:13px;color:var(--muted)}.intro{text-align:center;max-width:660px;margin:0 auto 34px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+    h1{font-size:clamp(36px,6vw,56px);line-height:1.04;letter-spacing:-.06em;margin:12px 0}.intro p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
+    .workspace{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);gap:20px;align-items:stretch}.panel{background:white;border:1px solid #e9ecf2;border-radius:22px;padding:26px;box-shadow:0 16px 50px #202b4410}
+    .panel h2{font-size:17px;margin:0 0 7px;letter-spacing:-.02em}.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 20px}
+    .tabs{display:flex;gap:6px;padding:5px;border-radius:12px;background:#f2f3f8;margin-bottom:18px}.tab{flex:1;border:0;border-radius:9px;padding:10px 12px;background:transparent;color:#687386;font:600 13px "DM Sans",sans-serif;cursor:pointer}.tab.active{background:white;color:#192334;box-shadow:0 2px 7px #18223012}
+    label{display:block;font-size:13px;font-weight:700;margin:0 0 8px}textarea{display:block;width:100%;min-height:160px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px;font:14px/1.6 "DM Sans",sans-serif;color:#192334;outline:none;transition:border .2s,box-shadow .2s}
+    textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #625bf61c;outline:none}textarea::placeholder{color:#a1a9b6}.meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--muted);font-size:12px}
+    .settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}.settings label{margin:0}.settings select{border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 11px;background:white;color:#192334;font:500 13px "DM Sans",sans-serif}
+    button{cursor:pointer}.primary,.secondary{width:100%;border:0;border-radius:12px;padding:13px 16px;font:700 14px "DM Sans",sans-serif;transition:transform .15s,background .15s}.primary{color:white;background:var(--accent);box-shadow:0 7px 16px #625bf630}.primary:hover{background:#5049e6;transform:translateY(-1px)}.secondary{color:#192334;background:#f0f2f7}.secondary:hover{background:#e8eaf1}
+    .result{display:flex;flex-direction:column;align-items:center;text-align:center}.qr-stage{width:100%;min-height:284px;display:grid;place-items:center;border:1px dashed #dce1eb;border-radius:16px;background:linear-gradient(145deg,#fbfcff,#f5f6fb);margin:16px 0;padding:20px}
+    #qrcode{display:grid;place-items:center;max-width:100%;min-width:1px;min-height:1px}#qrcode canvas,#qrcode img{display:block;max-width:100%;height:auto!important}.placeholder{max-width:210px;color:#919aaa;font-size:13px;line-height:1.6}.placeholder-icon{font-size:38px;margin-bottom:8px}.result-copy{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;max-width:100%;min-height:18px;margin:0 0 14px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.actions button{font-size:13px}.status{min-height:18px;margin-top:12px;font-size:12px;color:#168454}.status.error{color:#c33f4c}footer{text-align:center;color:#929bab;font-size:12px;margin-top:30px}footer a{color:inherit;text-decoration:none}footer a:hover{color:var(--accent)}
+    @media(max-width:720px){header{margin-bottom:48px}.workspace{grid-template-columns:1fr}.panel{padding:21px}.intro{margin-bottom:26px}.top-note{display:none}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">▦</span> QR Studio</div>
+      <div class="top-note">Free · Simple · No sign-up</div>
+    </header>
+    <section class="intro">
+      <div class="eyebrow">QR code generator</div>
+      <h1>Make your link<br>scan-ready.</h1>
+      <p>Turn a website URL or any text into a QR code in seconds.<br>Download it and share it anywhere.</p>
+    </section>
+    <section class="workspace" aria-label="QR code generator">
+      <div class="panel">
+        <h2>Your content</h2>
+        <p class="hint">Enter a website link or type any text you want to share.</p>
+        <div class="tabs" role="tablist" aria-label="Content type">
+          <button class="tab active" id="urlTab" type="button" role="tab" aria-selected="true">Website link</button>
+          <button class="tab" id="textTab" type="button" role="tab" aria-selected="false">Plain text</button>
+        </div>
+        <label for="content">Text / URL</label>
+        <textarea id="content" maxlength="2500" placeholder="https://example.com" spellcheck="false"></textarea>
+        <div class="meta"><span id="inputHint">A full URL beginning with https:// is best.</span><span id="counter">0 / 2500</span></div>
+        <div class="settings">
+          <label for="size">QR size</label>
+          <select id="size"><option value="192">Small · 192 px</option><option value="256" selected>Medium · 256 px</option><option value="320">Large · 320 px</option><option value="400">Extra large · 400 px</option></select>
+          <label for="level">Error correction</label>
+          <select id="level"><option value="L">Low</option><option value="M">Medium</option><option value="Q">Quartile</option><option value="H" selected>High</option></select>
+        </div>
+        <button class="primary" id="generate" type="button">Generate QR code <span aria-hidden="true">→</span></button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+      <div class="panel result">
+        <div style="width:100%;text-align:left"><h2>Your QR code</h2><p class="hint">Your QR code will appear here, ready to download.</p></div>
+        <div class="qr-stage"><div id="qrcode"><div class="placeholder"><div class="placeholder-icon">▦</div>Your QR code will appear here</div></div></div>
+        <p class="result-copy" id="resultCopy">No QR code generated yet.</p>
+        <div class="actions">
+          <button class="secondary" id="download" type="button" disabled>Download PNG</button>
+          <button class="secondary" id="copy" type="button" disabled>Copy content</button>
+        </div>
+      </div>
+    </section>
+    <footer>Made for sharing · Your input stays in your browser</footer>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    const content = document.getElementById('content');
+    const qrContainer = document.getElementById('qrcode');
+    const status = document.getElementById('status');
+    const downloadButton = document.getElementById('download');
+    const copyButton = document.getElementById('copy');
+    const sizeSelect = document.getElementById('size');
+    const levelSelect = document.getElementById('level');
+    let currentMode = 'url';
+    let qrInstance = null;
+    let generatedValue = '';
+
+    function setMode(mode) {
+      currentMode = mode;
+      const isUrl = mode === 'url';
+      document.getElementById('urlTab').classList.toggle('active', isUrl);
+      document.getElementById('textTab').classList.toggle('active', !isUrl);
+      document.getElementById('urlTab').setAttribute('aria-selected', String(isUrl));
+      document.getElementById('textTab').setAttribute('aria-selected', String(!isUrl));
+      content.placeholder = isUrl ? 'https://example.com' : 'Type your text here...';
+      document.getElementById('inputHint').textContent = isUrl ? 'A full URL beginning with https:// is best.' : 'Up to 2,500 characters.';
+    }
+    document.getElementById('urlTab').addEventListener('click', () => setMode('url'));
+    document.getElementById('textTab').addEventListener('click', () => setMode('text'));
+    content.addEventListener('input', () => { document.getElementById('counter').textContent = `${content.value.length} / 2500`; });
+
+    function generate() {
+      const value = content.value.trim();
+      status.classList.remove('error');
+      status.textContent = '';
+      if (!value) { status.textContent = 'Please enter a link or some text first.'; status.classList.add('error'); content.focus(); return; }
+      if (currentMode === 'url') {
+        let parsed;
+        try { parsed = new URL(value); } catch (_) { status.textContent = 'Please enter a valid URL, including https://'; status.classList.add('error'); content.focus(); return; }
+        if (!['http:', 'https:'].includes(parsed.protocol)) { status.textContent = 'Only http:// and https:// links are supported.'; status.classList.add('error'); return; }
+      }
+      if (typeof QRCode === 'undefined') { status.textContent = 'The QR library could not load. Check your internet connection and reload.'; status.classList.add('error'); return; }
+      const dimension = Number(sizeSelect.value);
+      const correction = QRCode.CorrectLevel[levelSelect.value];
+      qrContainer.innerHTML = '';
+      try {
+        qrInstance = new QRCode(qrContainer, { text: value, width: dimension, height: dimension, colorDark: '#182230', colorLight: '#ffffff', correctLevel: correction });
+        generatedValue = value;
+        document.getElementById('resultCopy').textContent = value;
+        downloadButton.disabled = false;
+        copyButton.disabled = false;
+        status.textContent = 'QR code generated successfully.';
+      } catch (error) {
+        status.textContent = 'Could not generate this QR code. Try shorter text or a smaller error-correction level.';
+        status.classList.add('error');
+      }
+    }
+    document.getElementById('generate').addEventListener('click', generate);
+    content.addEventListener('keydown', event => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') generate(); });
+    sizeSelect.addEventListener('change', () => { if (generatedValue) generateFromExisting(); });
+    levelSelect.addEventListener('change', () => { if (generatedValue) generateFromExisting(); });
+    function generateFromExisting() { content.value = generatedValue; generate(); }
+
+    downloadButton.addEventListener('click', () => {
+      if (!generatedValue) return;
+      const canvas = qrContainer.querySelector('canvas');
+      const image = qrContainer.querySelector('img');
+      let dataUrl = canvas ? canvas.toDataURL('image/png') : image ? image.src : null;
+      if (!dataUrl) { status.textContent = 'The QR image is not ready yet. Please try again.'; status.classList.add('error'); return; }
+      const anchor = document.createElement('a');
+      anchor.href = dataUrl;
+      anchor.download = 'qr-code.png';
+      document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    });
+    copyButton.addEventListener('click', async () => {
+      if (!generatedValue) return;
+      try { await navigator.clipboard.writeText(generatedValue); status.textContent = 'Content copied to clipboard.'; }
+      catch (_) { status.textContent = 'Clipboard access is unavailable in this browser.'; status.classList.add('error'); }
+    });
+  </script>
+</body>
+</html>
