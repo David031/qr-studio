@@ -71,7 +71,7 @@
     </section>
     <footer>Made for sharing · Your input stays in your browser</footer>
   </main>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     const content = document.getElementById('content');
     const qrContainer = document.getElementById('qrcode');
@@ -81,7 +81,6 @@
     const sizeSelect = document.getElementById('size');
     const levelSelect = document.getElementById('level');
     let currentMode = 'url';
-    let qrInstance = null;
     let generatedValue = '';
 
     function setMode(mode) {
@@ -108,12 +107,26 @@
         try { parsed = new URL(value); } catch (_) { status.textContent = 'Please enter a valid URL, including https://'; status.classList.add('error'); content.focus(); return; }
         if (!['http:', 'https:'].includes(parsed.protocol)) { status.textContent = 'Only http:// and https:// links are supported.'; status.classList.add('error'); return; }
       }
-      if (typeof QRCode === 'undefined') { status.textContent = 'The QR library could not load. Check your internet connection and reload.'; status.classList.add('error'); return; }
+      if (typeof qrcode === 'undefined') { status.textContent = 'The QR library could not load. Check your internet connection and reload.'; status.classList.add('error'); return; }
       const dimension = Number(sizeSelect.value);
-      const correction = QRCode.CorrectLevel[levelSelect.value];
       qrContainer.innerHTML = '';
       try {
-        qrInstance = new QRCode(qrContainer, { text: value, width: dimension, height: dimension, colorDark: '#182230', colorLight: '#ffffff', correctLevel: correction });
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; // encode non-ASCII text (e.g. Chinese) as UTF-8
+        const qr = qrcode(0, levelSelect.value);
+        qr.addData(value);
+        qr.make();
+        const modules = qr.getModuleCount();
+        const margin = 4;
+        const cell = Math.max(3, Math.floor(dimension / (modules + margin * 2))); // long links need bigger modules to scan
+        const size = (modules + margin * 2) * cell;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#182230';
+        for (let row = 0; row < modules; row++) for (let col = 0; col < modules; col++) if (qr.isDark(row, col)) ctx.fillRect((col + margin) * cell, (row + margin) * cell, cell, cell);
+        qrContainer.appendChild(canvas);
         generatedValue = value;
         document.getElementById('resultCopy').textContent = value;
         downloadButton.disabled = false;

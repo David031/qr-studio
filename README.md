@@ -14,4 +14,4 @@ Live site: https://david031.github.io/qr-studio/
 
 - This is a static site with no backend and no build step.
 - QR generation happens in the visitor's browser, and input is not sent anywhere.
-- The QRCode.js library is loaded from cdnjs, so an internet connection is required when opening the page.
+- The qrcode-generator library is loaded from cdnjs, so an internet connection is required when opening the page.
